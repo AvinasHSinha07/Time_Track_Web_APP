@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { ChevronLeft, Download, Moon, Sun, CheckCircle, LogOut, Users } from 'lucide-react';
+﻿import { useState, useEffect } from 'react';
+import { ChevronLeft, Download, Moon, Sun, CheckCircle, LogOut, Users, RefreshCw } from 'lucide-react';
 import { format } from 'date-fns';
 import { AdminStat, AdminEntry, UserProfile } from '../types';
 import { formatDuration } from '../utils';
@@ -89,6 +89,14 @@ export default function AdminView({
               className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-50"
             >
               {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
+            </button>
+            <button
+              onClick={fetchAdminData}
+              disabled={isLoadingAdmin}
+              title="Refresh data"
+              className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-50 disabled:opacity-40"
+            >
+              <RefreshCw size={20} className={isLoadingAdmin ? 'animate-spin' : ''} />
             </button>
             <button 
               onClick={exportAdminData}

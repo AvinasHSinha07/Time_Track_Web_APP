@@ -3,7 +3,7 @@ import { createServer as createViteServer } from 'vite';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
-import app from './src/app.js'; // Import the Express app
+import app from './src/app.js'; 
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = 3000;

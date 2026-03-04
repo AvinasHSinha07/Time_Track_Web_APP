@@ -1,8 +1,8 @@
-import { useState, FormEvent } from 'react';
+﻿import { useState, FormEvent } from 'react';
 import { auth } from '../firebase';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { motion } from 'motion/react';
-import { Mail, Lock, LogIn, UserPlus, AlertCircle } from 'lucide-react';
+import { Mail, Lock, LogIn, UserPlus, AlertCircle, Clock, Globe } from 'lucide-react';
 
 interface LoginProps {
   onLogin: (user: any) => void;
@@ -57,8 +57,8 @@ export default function Login({ onLogin }: LoginProps) {
   return (
     <div className="min-h-screen flex items-center justify-center bg-zinc-50 dark:bg-zinc-950 p-4 relative overflow-hidden">
       {/* Background Gradients */}
-      <div className="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-indigo-500/20 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-emerald-500/20 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute top-[-10%] right-[-10%] w-125 h-125 bg-indigo-500/20 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-[-10%] left-[-10%] w-125 h-125 bg-emerald-500/20 rounded-full blur-[120px] pointer-events-none" />
 
       <motion.div 
         initial={{ opacity: 0, y: 20, scale: 0.95 }}
@@ -67,14 +67,19 @@ export default function Login({ onLogin }: LoginProps) {
         className="glass-card p-8 sm:p-10 rounded-3xl shadow-2xl w-full max-w-md relative z-10"
       >
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-600 text-white mb-4 shadow-lg shadow-indigo-500/30">
-            <LogIn size={24} strokeWidth={2.5} />
+          {/* Brand mark */}
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-linear-to-br from-indigo-500 to-violet-600 text-white mb-4 shadow-xl shadow-indigo-500/30">
+            <Clock size={26} strokeWidth={2} />
           </div>
-          <h1 className="text-3xl font-bold text-zinc-900 dark:text-white mb-2 tracking-tight">
-            {isLogin ? 'Welcome Back' : 'Create Account'}
-          </h1>
+          <div className="flex items-center justify-center gap-1.5 mb-1">
+            <span className="text-2xl font-black tracking-tight text-zinc-900 dark:text-white">zeit-erfassung</span>
+          </div>
+          <div className="flex items-center justify-center gap-1 text-xs text-zinc-400 dark:text-zinc-500 font-medium mb-5">
+            <Globe size={11} />
+            time.mediaav.eu
+          </div>
           <p className="text-zinc-500 dark:text-zinc-400 text-sm">
-            {isLogin ? 'Enter your credentials to access the workspace' : 'Sign up to start tracking your time'}
+            {isLogin ? 'Sign in to access your workspace' : 'Create an account to get started'}
           </p>
         </div>
 
@@ -115,7 +120,7 @@ export default function Login({ onLogin }: LoginProps) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full pl-11 pr-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white/50 dark:bg-zinc-900/50 text-zinc-900 dark:text-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all outline-none placeholder:text-zinc-400"
-                placeholder="••••••••"
+                placeholder="password"
               />
             </div>
           </div>
@@ -123,7 +128,7 @@ export default function Login({ onLogin }: LoginProps) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-bold py-3.5 rounded-xl transition-all shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed mt-2"
+            className="w-full bg-linear-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-bold py-3.5 rounded-xl transition-all shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed mt-2"
           >
             {loading ? (
               <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -140,7 +145,7 @@ export default function Login({ onLogin }: LoginProps) {
 
         <div className="mt-8 text-center">
           <p className="text-zinc-500 dark:text-zinc-400 text-sm">
-            {isLogin ? "New to TimeTrack?" : 'Already have an account?'}
+            {isLogin ? 'New to zeit-erfassung?' : 'Already have an account?'}
             <button
               onClick={() => setIsLogin(!isLogin)}
               className="ml-1.5 text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 font-bold hover:underline transition-colors"

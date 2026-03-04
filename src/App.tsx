@@ -1,4 +1,4 @@
-import { useState, useEffect, Suspense, lazy } from 'react';
+import { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { format } from 'date-fns';
 import Swal from 'sweetalert2';
 import { onAuthStateChanged, signOut, User } from 'firebase/auth';
@@ -34,7 +34,10 @@ export default function App() {
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [showHistory, setShowHistory] = useState(false);
   const [savedDays, setSavedDays] = useState<SavedDay[]>([]);
-  
+
+  // Prevent sync effects from writing empty data before the initial Firestore load completes
+  const isDataLoaded = useRef(false);
+
   // Theme State
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     if (typeof window !== 'undefined') {
@@ -54,6 +57,7 @@ export default function App() {
       return;
     }
     const unsubscribe = onAuthStateChanged(auth!, async (currentUser) => {
+      setAuthLoading(true);
       setUser(currentUser);
       if (currentUser) {
         // Load Profile from Firestore
@@ -65,6 +69,8 @@ export default function App() {
           setUserRole(role);
           if (role === 'admin') {
             setView('admin');
+          } else {
+            setView('tracker');
           }
         } else if (currentUser.email) {
           setEmployeeEmail(currentUser.email);
@@ -78,6 +84,7 @@ export default function App() {
         }
       } else {
         setUserRole(null);
+        setView('tracker');
       }
       setAuthLoading(false);
     });
@@ -97,7 +104,13 @@ export default function App() {
 
   // Load Data from Firestore
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      isDataLoaded.current = false;
+      return;
+    }
+
+    // Block sync effects until load finishes so they don't overwrite Firestore with empty state
+    isDataLoaded.current = false;
 
     const loadData = async () => {
       // Load Logs for current date
@@ -107,6 +120,9 @@ export default function App() {
       // Load Saved Days
       const fetchedSavedDays = await fetchSavedDays(user.uid);
       setSavedDays(fetchedSavedDays);
+
+      // Allow sync effects to run now that real data is in state
+      isDataLoaded.current = true;
     };
 
     loadData();
@@ -121,20 +137,22 @@ export default function App() {
     return () => clearTimeout(timeoutId);
   }, [employeeName, employeeEmail, user]);
 
-  // Save Logs to Firestore
+  // Save Logs to Firestore (only after initial load to prevent overwriting with empty state)
   useEffect(() => {
-    if (!user) return;
+    if (!user || !isDataLoaded.current) return;
     syncLogs(user.uid, date, logs);
   }, [logs, date, user]);
 
-  // Save SavedDays to Firestore
+  // Save SavedDays to Firestore (only after initial load to prevent overwriting with empty state)
   useEffect(() => {
-    if (!user) return;
+    if (!user || !isDataLoaded.current) return;
     syncSavedDays(user.uid, savedDays);
   }, [savedDays, user]);
 
   const handleLogout = async () => {
     if (!auth) return;
+    // Disable sync effects immediately so clearing local state doesn't wipe Firestore
+    isDataLoaded.current = false;
     try {
       await signOut(auth!);
       setLogs([]);
