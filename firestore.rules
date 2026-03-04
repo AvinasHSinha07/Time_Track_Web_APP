@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // User Profiles and User Data
+    // Allows users to read/write only their own data
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Timesheets (Global collection)
+    match /timesheets/{timesheetId} {
+      // Allow any authenticated user to create or update a timesheet
+      allow create, update: if request.auth != null;
+      
+      // Allow any authenticated user to read timesheets
+      // (Required for the Admin View to see all submissions)
+      allow read: if request.auth != null;
+    }
+  }
+}
